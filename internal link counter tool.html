@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Internal Link Counter | SEO Analyzer Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* main card container */
+        .counter-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.96);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.02);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s ease;
+        }
+
+        /* header */
+        .tool-header {
+            background: #1e293b;
+            padding: 1.5rem 2rem;
+            color: white;
+            border-bottom: 3px solid #3b82f6;
+        }
+
+        .tool-header h1 {
+            font-size: 1.85rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .badge {
+            background: #3b82f6;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            background: #2563eb;
+            color: white;
+        }
+
+        .sub {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-top: 0.5rem;
+        }
+
+        /* two column layout */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .input-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: #ffffff;
+            padding: 1.8rem 2rem;
+            border-right: 1px solid #e9eef3;
+        }
+
+        .stats-panel {
+            flex: 0.9;
+            min-width: 260px;
+            background: #f9fbfd;
+            padding: 1.8rem 2rem;
+        }
+
+        /* form elements */
+        label {
+            font-weight: 600;
+            color: #0f172a;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1.2rem;
+            background: #fefefe;
+            transition: all 0.2s;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .url-example {
+            background: #f1f5f9;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            margin: 0.8rem 0 1rem 0;
+            font-size: 0.75rem;
+            color: #334155;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .example-badge {
+            background: #e2e8f0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        button {
+            background: #1e293b;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 0.5rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        button.primary {
+            background: #2563eb;
+            margin-right: 0.8rem;
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #475569;
+        }
+
+        button.secondary:hover {
+            background: #334155;
+        }
+
+        .reset-btn {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* stats cards */
+        .stat-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid #eef2f8;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5b6e8c;
+            margin-top: 0.5rem;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, #e2e8f0, #cbd5e1, #e2e8f0);
+            margin: 0.8rem 0;
+        }
+
+        .link-list-container {
+            max-height: 320px;
+            overflow-y: auto;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+
+        .link-item {
+            background: #ffffff;
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.8rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+            font-family: monospace;
+            word-break: break-all;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            transition: 0.1s;
+        }
+
+        .link-item a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .link-item a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-message {
+            color: #94a3b8;
+            text-align: center;
+            padding: 1.2rem;
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-note {
+            border-top: 1px solid #eef2f8;
+            background: #fafcff;
+            padding: 1rem 2rem;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            text-align: center;
+        }
+
+        @media (max-width: 780px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            .input-panel {
+                border-right: none;
+                border-bottom: 1px solid #e9eef3;
+            }
+            .tool-header h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="counter-card">
+    <div class="tool-header">
+        <h1>
+            🔗 Internal Link Counter
+            <span class="badge">SEO Intelligence</span>
+        </h1>
+        <div class="sub">Analyze HTML source & discover all internal navigation links (same domain relative/absolute)</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- left panel: input & controls -->
+        <div class="input-panel">
+            <label>📄 HTML / Page Source</label>
+            <textarea id="htmlInput" rows="12" placeholder="Paste your HTML code here...&#10;&#10;Example:&#10;&lt;a href=&quot;/about&quot;&gt;About&lt;/a&gt;&#10;&lt;a href=&quot;https://example.com/blog&quot;&gt;Blog&lt;/a&gt;&#10;&lt;a href=&quot;../contact&quot;&gt;Contact&lt;/a&gt;"></textarea>
+            
+            <div class="url-example">
+                <span>🏠 Base domain (optional):</span>
+                <input type="text" id="baseDomain" placeholder="https://yoursite.com" style="flex:1; padding: 8px 12px; border-radius: 40px; border: 1px solid #cbd5e1; font-size:0.8rem;">
+                <span style="font-size:11px; color:#475569;">Helps detect internal links from absolute URLs</span>
+            </div>
+            
+            <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 12px;">
+                <button id="analyzeBtn" class="primary">🔍 Count Internal Links</button>
+                <button id="clearBtn" class="secondary">🗑 Clear All</button>
+                <button id="sampleBtn" class="reset-btn">📋 Load Example</button>
+            </div>
+            <div class="url-example" style="margin-top: 1rem; background:#eef2ff;">
+                <span>💡 Tip: Internal = same domain (relative paths or absolute with matching base). External links are ignored.</span>
+            </div>
+        </div>
+
+        <!-- right panel: results & stats -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-number" id="totalInternalCount">0</div>
+                <div class="stat-label">🏷️ Total Internal Links</div>
+                <div class="divider"></div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>🔗 Unique URLs</span>
+                    <strong id="uniqueCount">0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.4rem;">
+                    <span>📌 Anchor elements scanned</span>
+                    <strong id="totalAnchors">0</strong>
+                </div>
+            </div>
+            
+            <h3>📋 Internal Link List</h3>
+            <div id="linkListContainer" class="link-list-container">
+                <div class="empty-message">✨ No internal links yet. Paste HTML & click analyze.</div>
+            </div>
+            <div style="margin-top: 12px; font-size: 0.7rem; text-align: right; color:#6c86a3;">
+                *Relative paths & same-origin absolute URLs only
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        🧠 Internal Link Counter — extracts href attributes from &lt;a&gt; tags, filters external, shows unique internal references.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const htmlTextarea = document.getElementById('htmlInput');
+        const baseDomainInput = document.getElementById('baseDomain');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        
+        const totalInternalSpan = document.getElementById('totalInternalCount');
+        const uniqueCountSpan = document.getElementById('uniqueCount');
+        const totalAnchorsSpan = document.getElementById('totalAnchors');
+        const linkContainer = document.getElementById('linkListContainer');
+        
+        // Helper: extract base origin from user provided domain (or empty)
+        function getBaseOrigin() {
+            let rawDomain = baseDomainInput.value.trim();
+            if (!rawDomain) return null;
+            try {
+                // if user forgot protocol, assume https
+                if (!rawDomain.startsWith('http://') && !rawDomain.startsWith('https://')) {
+                    rawDomain = 'https://' + rawDomain;
+                }
+                const url = new URL(rawDomain);
+                return url.origin; // e.g., https://example.com
+            } catch(e) {
+                console.warn("Invalid base domain, fallback to null");
+                return null;
+            }
+        }
+        
+        // Check if a URL (absolute or relative) is internal based on optional baseOrigin
+        // hrefValue: raw href attribute string
+        // docOrigin: optional origin from baseDomain input (if provided)
+        // Returns: { isInternal: boolean, resolvedUrl: string (for display) }
+        function isInternalLink(hrefValue, docOrigin) {
+            if (!hrefValue || hrefValue.trim() === '' || hrefValue.startsWith('#') || hrefValue.startsWith('javascript:')) {
+                return { isInternal: false, resolvedUrl: null };
+            }
+            hrefValue = hrefValue.trim();
+            
+            // mailto, tel, external protocols
+            if (hrefValue.startsWith('mailto:') || hrefValue.startsWith('tel:') || hrefValue.startsWith('data:')) {
+                return { isInternal: false, resolvedUrl: null };
+            }
+            
+            // if href is relative (starts with /, ./ , ../ , or just path)
+            const isRelative = hrefValue.startsWith('/') || hrefValue.startsWith('./') || hrefValue.startsWith('../') || 
+                               (!hrefValue.includes('://') && !hrefValue.startsWith('//'));
+            
+            if (isRelative) {
+                // relative links are always considered internal (they belong to same site)
+                return { isInternal: true, resolvedUrl: hrefValue };
+            }
+            
+            // absolute URL: check if it's same origin as provided baseDomain OR fallback to current location origin (but we work in pure client)
+            // Since we have no "current page" context, we rely on user's baseDomain input. If no baseDomain provided, 
+            // we cannot be 100% sure but treat absolute URLs that match given domain as internal.
+            // Also if baseDomain not given, we treat absolute URLs as external (safer) unless they point to same origin as detected via smart method?
+            // But since this is a generic tool, we will use strict mode: if baseDomain provided, internal if origin matches; 
+            // if not provided, any absolute URL is considered EXTERNAL (because we can't verify same site, but user may expect relative only).
+            // However, sometimes users paste HTML and want to treat absolute URLs that belong to their own site as internal.
+            // So we implement: if baseDomain exists, compare origins; else absolute URLs are external (user should set base domain for accuracy)
+            
+            if (hrefValue.startsWith('//')) {
+                // protocol-relative URL: treat as same protocol as baseDomain? safer to compare with base origin.
+                // Build pseudo URL: if baseOrigin exists, we can compare the host part.
+                if (docOrigin) {
+                    try {
+                        const baseHost = new URL(docOrigin).host;
+                        const protoRelHost = hrefValue.substring(2).split('/')[0];
+                        if (protoRelHost === baseHost) {
+                            return { isInternal: true, resolvedUrl: docOrigin + (hrefValue.startsWith('//') ? hrefValue : '') };
+                        }
+                    } catch(e) {}
+                    return { isInternal: false, resolvedUrl: null };
+                } else {
+                    return { isInternal: false, resolvedUrl: null };
+                }
+            }
+            
+            // full absolute URL (http/https)
+            if (docOrigin) {
+                try {
+                    const parsedHref = new URL(hrefValue);
+                    const baseOriginParsed = new URL(docOrigin);
+                    if (parsedHref.origin === baseOriginParsed.origin) {
+                        return { isInternal: true, resolvedUrl: hrefValue };
+                    } else {
+                        return { isInternal: false, resolvedUrl: null };
+                    }
+                } catch (e) {
+                    // malformed URL, treat as external
+                    return { isInternal: false, resolvedUrl: null };
+                }
+            } else {
+                // no base domain given, absolute URLs are considered external (user must set base to match)
+                return { isInternal: false, resolvedUrl: null };
+            }
+        }
+        
+        // core function: extract all internal links from HTML string
+        function extractInternalLinks(htmlString, baseOrigin) {
+            // Create a temporary DOM parser
+            const parser = new DOMParser();
+            let doc;
+            try {
+                doc = parser.parseFromString(htmlString, 'text/html');
+            } catch(e) {
+                console.error("parse error", e);
+                return { internalLinks: [], totalAnchors: 0 };
+            }
+            
+            const anchors = doc.querySelectorAll('a');
+            const totalAnchors = anchors.length;
+            const internalResults = []; // store objects: { href: rawHref, displayUrl: resolved }
+            const seenUrls = new Set();   // for unique counting (normalized)
+            
+            for (let anchor of anchors) {
+                let rawHref = anchor.getAttribute('href');
+                if (!rawHref) continue;
+                rawHref = rawHref.trim();
+                const { isInternal, resolvedUrl } = isInternalLink(rawHref, baseOrigin);
+                if (isInternal && resolvedUrl) {
+                    // display url: prefer resolved absolute if it exists, else raw relative
+                    let display = resolvedUrl;
+                    if (!display.startsWith('http') && !display.startsWith('//')) {
+                        display = rawHref;  // keep relative as is
+                    }
+                    const normalizedKey = display;  // avoid duplicates by display string
+                    if (!seenUrls.has(normalizedKey)) {
+                        seenUrls.add(normalizedKey);
+                        internalResults.push({
+                            raw: rawHref,
+                            display: display
+                        });
+                    } else {
+                        // still count but we don't push duplicate entry to list (unique list)
+                        // we will keep total count as all occurrences (including duplicates)
+                    }
+                }
+            }
+            
+            // Now to get total internal count (including duplicates) we need to scan again or track while scanning.
+            // More accurate: second pass to count total occurrences (including duplicates)
+            let totalInternalOccurrences = 0;
+            for (let anchor of anchors) {
+                let rawHref = anchor.getAttribute('href');
+                if (!rawHref) continue;
+                rawHref = rawHref.trim();
+                const { isInternal } = isInternalLink(rawHref, baseOrigin);
+                if (isInternal) totalInternalOccurrences++;
+            }
+            
+            return {
+                internalLinks: internalResults,      // unique list
+                totalInternalOccurrences: totalInternalOccurrences,
+                totalAnchors: totalAnchors
+            };
+        }
+        
+        // render link list in panel
+        function renderLinkList(linksArray) {
+            if (!linksArray.length) {
+                linkContainer.innerHTML = `<div class="empty-message">🔍 No internal links found. Try setting base domain or paste HTML with relative paths.</div>`;
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            linksArray.forEach(link => {
+                const linkDiv = document.createElement('div');
+                linkDiv.className = 'link-item';
+                // make safe clickable preview? but show plain text & clickable if absolute
+                let hrefForDisplay = link.display;
+                let isAbsolute = hrefForDisplay.startsWith('http://') || hrefForDisplay.startsWith('https://');
+                if (isAbsolute) {
+                    linkDiv.innerHTML = `<a href="${escapeHtml(hrefForDisplay)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(truncateUrl(hrefForDisplay, 70))}</a>`;
+                } else {
+                    linkDiv.innerHTML = `<span>📁 ${escapeHtml(truncateUrl(hrefForDisplay, 70))}</span>`;
+                }
+                fragment.appendChild(linkDiv);
+            });
+            linkContainer.innerHTML = '';
+            linkContainer.appendChild(fragment);
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        function truncateUrl(url, maxLen) {
+            if (url.length <= maxLen) return url;
+            return url.substring(0, maxLen-3) + '...';
+        }
+        
+        // main analysis trigger
+        function performAnalysis() {
+            const rawHtml = htmlTextarea.value;
+            if (!rawHtml.trim()) {
+                // show friendly empty state
+                totalInternalSpan.innerText = '0';
+                uniqueCountSpan.innerText = '0';
+                totalAnchorsSpan.innerText = '0';
+                renderLinkList([]);
+                return;
+            }
+            
+            let baseOrigin = getBaseOrigin();
+            const { internalLinks, totalInternalOccurrences, totalAnchors } = extractInternalLinks(rawHtml, baseOrigin);
+            
+            // update stats
+            totalInternalSpan.innerText = totalInternalOccurrences;
+            uniqueCountSpan.innerText = internalLinks.length;
+            totalAnchorsSpan.innerText = totalAnchors;
+            renderLinkList(internalLinks);
+            
+            // small UX if base missing but absolute links present warning
+            if (!baseOrigin && rawHtml.match(/href="https?:\/\//i)) {
+                // optional subtle notification but not intrusive
+                const warningMsg = document.querySelector('.empty-message');
+                if (internalLinks.length === 0 && totalAnchors > 0 && !baseOrigin) {
+                    const container = linkContainer;
+                    if (container && container.innerHTML.includes('No internal links')) {
+                        // add hint in container?
+                        const hint = document.createElement('div');
+                        hint.className = 'empty-message';
+                        hint.style.background = '#fff3e0';
+                        hint.style.marginTop = '0.5rem';
+                        hint.innerHTML = '💡 Hint: Some absolute URLs may require a Base Domain to be recognized as internal. Set your domain above.';
+                        if (!container.querySelector('.hint-msg')) {
+                            hint.classList.add('hint-msg');
+                            container.appendChild(hint);
+                            setTimeout(() => { if(hint.remove) hint.remove(); }, 5000);
+                        }
+                    }
+                }
+            }
+        }
+        
+        // clear all fields and reset stats
+        function clearAll() {
+            htmlTextarea.value = '';
+            baseDomainInput.value = '';
+            totalInternalSpan.innerText = '0';
+            uniqueCountSpan.innerText = '0';
+            totalAnchorsSpan.innerText = '0';
+            renderLinkList([]);
+        }
+        
+        // load a rich example HTML
+        function loadExample() {
+            const exampleHtml = `<!DOCTYPE html>
+<html>
+<head><title>Sample Page</title></head>
+<body>
+    <h2>Internal Links Demo</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/about-us">About Us</a>
+        <a href="./services/consulting">Services (relative)</a>
+        <a href="../contact">Contact (parent relative)</a>
+        <a href="https://example.com/blog">External Blog (absolute external)</a>
+        <a href="https://myawesomesite.com/products">External other domain</a>
+        <a href="/products/category/electronics">Electronics category</a>
+        <a href="/blog/post-1?ref=internal">Post with query</a>
+        <a href="#section1">Anchor only (ignored)</a>
+        <a href="javascript:void(0)">JS link (ignored)</a>
+        <a href="mailto:test@example.com">Email (ignored)</a>
+    </nav>
+    <footer>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms-of-use">Terms of Use</a>
+        <a href="https://example.com/external">External Example</a>
+    </footer>
+    <p>Absolute internal with base: <a href="https://myinternaldomain.com/dashboard">Dashboard (set base domain to see internal)</a></p>
+</body>
+</html>`;
+            htmlTextarea.value = exampleHtml;
+            // set base domain suggestion to demonstrate absolute internal detection
+            baseDomainInput.value = "https://myinternaldomain.com";
+            performAnalysis(); // auto analyze after setting example
+        }
+        
+        // attach event listeners
+        analyzeBtn.addEventListener('click', performAnalysis);
+        clearBtn.addEventListener('click', clearAll);
+        sampleBtn.addEventListener('click', loadExample);
+        
+        // optional: auto-run on paste? maybe not but we provide manual. Also add graceful support for enter
+        // on base domain change we don't auto re-analyze, but user clicks button.
+        // Provide convenience: pressing Ctrl+Enter inside textarea runs analysis
+        htmlTextarea.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                performAnalysis();
+            }
+        });
+        
+        // initial state: show blank stats
+        clearAll();
+    })();
+</script>
+</body>
+</html>
